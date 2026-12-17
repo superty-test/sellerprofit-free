@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>30-Second E-Commerce Profit &amp; Break-Even ROAS Calculator (Free Lite)</title>
+  <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #ccfbf1;
+      --accent-text: #0f766e;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --success-text: #065f46;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --warning-text: #92400e;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --danger-text: #991b1b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-hover: #2dd4bf;
+      --accent-soft: rgba(20, 184, 166, 0.16);
+      --accent-text: #5eead4;
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --success-text: #6ee7b7;
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --warning-text: #fcd34d;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --danger-text: #fca5a5;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+    .pill-success { background: var(--success-soft); color: var(--success-text); }
+    .pill-warning { background: var(--warning-soft); color: var(--warning-text); }
+    .pill-danger { background: var(--danger-soft); color: var(--danger-text); }
+    .pill-neutral { background: var(--bg-subtle); color: var(--text-secondary); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-subtle); }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .disclaimer-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+    }
+    .card + .card { margin-top: 20px; }
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0 0 2px;
+    }
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0 0 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 480px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .field-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-prefix, .input-suffix {
+      position: absolute;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .input-prefix { left: 10px; }
+    .input-suffix { right: 10px; }
+
+    input[type="number"], select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .has-prefix input { padding-left: 24px; }
+    .has-suffix input { padding-right: 28px; }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      width: 100%;
+    }
+    .segmented button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .segmented button.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 780px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 460px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 5px 0 3px;
+      letter-spacing: -0.02em;
+    }
+    .kpi-meta { font-size: 0.75rem; color: var(--text-muted); }
+    .text-success { color: var(--success); }
+    .text-danger { color: var(--danger); }
+    .text-warning { color: var(--warning); }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px 12px;
+      margin-top: 12px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.79rem;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+    }
+    .legend-left { display: flex; align-items: center; gap: 7px; color: var(--text-secondary); }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 9px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      background: var(--bg-subtle);
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    td.right, th.right { text-align: right; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr.clickable { cursor: pointer; }
+    tbody tr.clickable:hover { background: var(--bg-subtle); }
+    tbody tr.row-active { background: var(--accent-soft); }
+
+    /* Upgrade CTA Card */
+    .cta-card {
+      margin-top: 24px;
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+      color: #f8fafc;
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (max-width: 780px) {
+      .cta-card { grid-template-columns: 1fr; }
+    }
+    .cta-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 6px 0 8px;
+      letter-spacing: -0.02em;
+    }
+    .cta-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 18px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+    @media (max-width: 600px) {
+      .cta-list { grid-template-columns: 1fr; }
+    }
+    .cta-list li::before {
+      content: "✓ ";
+      color: #2dd4bf;
+      font-weight: 800;
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 22px;
+      border-radius: 10px;
+      background: #14b8a6;
+      color: #042f2e;
+      font-weight: 800;
+      font-size: 0.94rem;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .cta-btn:hover { background: #2dd4bf; transform: translateY(-1px); }
+
+    @page { size: auto; margin: 14mm; }
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; font-size: 11px; }
+      .topbar-actions, .cta-card { display: none !important; }
+      .topbar { position: static; }
+      .grid-main { grid-template-columns: 1fr !important; }
+      .input-col { display: none !important; }
+      .card, .kpi-card { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            30-Second E-Commerce Profit &amp; Break-Even ROAS Calculator
+            <span class="pill">Free Lite Edition</span>
+          </div>
+          <div class="brand-sub">Instant Single-SKU Margin Check across Shopify, Amazon FBA/FBM, Etsy, TikTok Shop &amp; Gumroad</div>
+        </div>
+      </div>
+      <div class="topbar-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="./index.html" class="btn" style="text-decoration:none;">한국어 (KR)</a>
+        <button type="button" class="btn" id="btn-print">Print Summary</button>
+        <button type="button" class="btn" id="btn-theme">Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="disclaimer-bar">
+      <span><strong>Note:</strong> Editable platform fees — verify against current seller dashboard. Informational tool only, not tax/financial advice. AI-assisted build, verified for formula accuracy.</span>
+      <span class="pill pill-neutral" id="active-channel-badge">Shopify (Basic Payments)</span>
+    </div>
+
+    <div class="grid-main">
+      <!-- Quick Inputs -->
+      <section class="card input-col">
+        <h2 class="card-title">Quick 30-Second SKU Check</h2>
+        <p class="card-sub">Adjust price, unit cost, fees &amp; ad spend</p>
+
+        <div class="form-grid">
+          <div class="field full">
+            <label for="in-channel">Sales Channel Preset</label>
+            <select id="in-channel"></select>
+          </div>
+          <div class="field">
+            <label for="in-sell-price">Selling Price</label>
+            <div class="input-wrap has-prefix">
+              <span class="input-prefix">$</span>
+              <input type="number" id="in-sell-price" step="0.01" min="0" value="49.99" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="in-buyer-shipping">Buyer-Paid Shipping</label>
+            <div class="input-wrap has-prefix">
+              <span class="input-prefix">$</span>
+              <input type="number" id="in-buyer-shipping" step="0.01" min="0" value="0.00" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="in-unit-cost">Unit COGS</label>
+            <div class="input-wrap has-prefix">
+              <span class="input-prefix">$</span>
+              <input type="number" id="in-unit-cost" step="0.01" min="0" value="12.00" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="in-actual-shipping">Fulfillment / Shipping</label>
+            <div class="input-wrap has-prefix">
+              <span class="input-prefix">$</span>
+              <input type="number" id="in-actual-shipping" step="0.01" min="0" value="4.50" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="in-packaging">Packaging Cost</label>
+            <div class="input-wrap has-prefix">
+              <span class="input-prefix">$</span>
+              <input type="number" id="in-packaging" step="0.01" min="0" value="0.80" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="in-fee-rate">Channel Fee Rate</label>
+            <div class="input-wrap has-suffix">
+              <input type="number" id="in-fee-rate" step="0.1" min="0" max="100" value="2.9" />
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="in-fixed-fee">Fixed Platform Fee</label>
+            <div class="input-wrap has-prefix">
+              <span class="input-prefix">$</span>
+              <input type="number" id="in-fixed-fee" step="0.01" min="0" value="0.30" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="in-return-rate">Return Rate</label>
+            <div class="input-wrap has-suffix">
+              <input type="number" id="in-return-rate" step="0.1" min="0" max="100" value="3.0" />
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+          <div class="field full">
+            <label for="in-return-loss">Loss per Return ($)</label>
+            <div class="input-wrap has-prefix">
+              <span class="input-prefix">$</span>
+              <input type="number" id="in-return-loss" step="0.01" min="0" value="15.00" />
+            </div>
+          </div>
+          <div class="field full">
+            <label>Ad Input Mode</label>
+            <div class="segmented">
+              <button type="button" id="btn-mode-cpa" class="active">Ad Spend / Order ($)</button>
+              <button type="button" id="btn-mode-roas">Target ROAS (%)</button>
+            </div>
+          </div>
+          <div class="field" id="wrap-ad-spend">
+            <label for="in-ad-spend">Ad Spend / Order</label>
+            <div class="input-wrap has-prefix">
+              <span class="input-prefix">$</span>
+              <input type="number" id="in-ad-spend" step="0.01" min="0" value="10.00" />
+            </div>
+            <span class="field-hint num" id="hint-implied-roas">Implied ROAS: 500%</span>
+          </div>
+          <div class="field" id="wrap-target-roas" style="display:none;">
+            <label for="in-target-roas">Target ROAS</label>
+            <div class="input-wrap has-suffix">
+              <input type="number" id="in-target-roas" step="1" min="1" value="500" />
+              <span class="input-suffix">%</span>
+            </div>
+            <span class="field-hint num" id="hint-implied-cpa">Implied Ad Spend: $10.00</span>
+          </div>
+          <div class="field">
+            <label for="in-income-tax">Income Tax Reserve</label>
+            <div class="input-wrap has-suffix">
+              <input type="number" id="in-income-tax" step="0.5" min="0" max="80" value="20.0" />
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+          <div class="field full">
+            <label for="in-tax-mode">Sales / VAT Tax Mode</label>
+            <select id="in-tax-mode">
+              <option value="none">None / US Pre-tax</option>
+              <option value="vat_included">VAT Included in Price (%)</option>
+            </select>
+          </div>
+          <div class="field full" id="wrap-vat-rate" style="display:none;">
+            <label for="in-vat-rate">VAT Rate (%)</label>
+            <div class="input-wrap has-suffix">
+              <input type="number" id="in-vat-rate" step="0.5" min="0" max="50" value="20.0" />
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results & Comparison -->
+      <div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Net Profit / Unit</div>
+            <div class="kpi-value num" id="kpi-net-profit">$0.00</div>
+            <div class="kpi-meta" id="kpi-pretax-meta">Pre-tax: $0.00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Net Margin %</div>
+            <div class="kpi-value num" id="kpi-net-margin">0.0%</div>
+            <div class="kpi-meta" id="kpi-margin-badge"></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Break-Even ROAS</div>
+            <div class="kpi-value num" id="kpi-bep-roas">0%</div>
+            <div class="kpi-meta" id="kpi-bep-meta">Min profitable ROAS</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Max Break-Even CPA</div>
+            <div class="kpi-value num" id="kpi-max-cpa">$0.00</div>
+            <div class="kpi-meta" id="kpi-cpa-meta">Max ad spend / order</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Unit Cost Breakdown</h3>
+          <p class="card-sub num" id="breakdown-subtitle">Gross Revenue: $49.99</p>
+          <div id="breakdown-svg-wrap"></div>
+          <div class="legend-grid" id="breakdown-legend"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">6-Channel Side-by-Side Comparison</h3>
+          <p class="card-sub">Click any row to switch active channel</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Channel</th>
+                  <th class="right">Fee Structure</th>
+                  <th class="right">Platform Fee</th>
+                  <th class="right">Net Profit</th>
+                  <th class="right">Net Margin</th>
+                  <th class="right">BEP ROAS</th>
+                  <th class="right">Max CPA</th>
+                </tr>
+              </thead>
+              <tbody id="comparison-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Upgrade CTA Card -->
+    <section class="cta-card" aria-label="Upgrade to SellerProfit Pro">
+      <div>
+        <span class="pill" style="background:rgba(45,212,191,0.18);color:#5eead4;">ONE-TIME PURCHASE &bull; 100% OFFLINE</span>
+        <h2 class="cta-title">Unlock SellerProfit Pro ($29) — Complete Margin &amp; Portfolio Suite</h2>
+        <p style="margin:0;color:#cbd5e1;font-size:0.9rem;">Stop guessing your true landed COGS or scaling unprofitable SKUs. Upgrade once and own the full Pro Global Edition forever:</p>
+        <ul class="cta-list">
+          <li><strong>Landed Cost Calculator</strong> (FX, Freight, Duties &amp; Defect Rate)</li>
+          <li><strong>2D Price &times; ROAS Profit Heatmap</strong> (49-cell pricing matrix)</li>
+          <li><strong>Multi-SKU Monthly P&amp;L Dashboard</strong> (Alerts + CSV/JSON Export)</li>
+          <li><strong>E-Commerce Profit Defense Playbook PDF</strong> (Included Bonus)</li>
+        </ul>
+      </div>
+      <div>
+        <!-- [GUMROAD_PRO_URL] -->
+        <a href="#gumroad-pro-url" class="cta-btn">Get SellerProfit Pro — $29 &rarr;</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const CHANNEL_PRESETS = [
+        { id: 'shopify', name: 'Shopify (Basic Payments)', feeRate: 2.9, fixedFee: 0.30 },
+        { id: 'amazon_fba', name: 'Amazon FBA', feeRate: 15.0, fixedFee: 4.25 },
+        { id: 'amazon_fbm', name: 'Amazon FBM', feeRate: 15.0, fixedFee: 0.00 },
+        { id: 'etsy', name: 'Etsy', feeRate: 9.5, fixedFee: 0.45 },
+        { id: 'tiktok', name: 'TikTok Shop', feeRate: 6.0, fixedFee: 0.30 },
+        { id: 'gumroad', name: 'Gumroad (Direct)', feeRate: 10.0, fixedFee: 0.50 }
+      ];
+
+      let activeChannelId = 'shopify';
+      let adInputMode = 'cpa';
+      const $ = (id) => document.getElementById(id);
+
+      function calculateMargin(input) {
+        const sellPrice = Math.max(0, Number(input.sellPrice) || 0);
+        const buyerShippingFee = Math.max(0, Number(input.buyerShippingFee) || 0);
+        const unitCost = Math.max(0, Number(input.unitCost) || 0);
+        const actualShippingCost = Math.max(0, Number(input.actualShippingCost) || 0);
+        const packagingCost = Math.max(0, Number(input.packagingCost) || 0);
+        const channelFeeRate = Math.max(0, Number(input.channelFeeRate) || 0);
+        const fixedFee = Math.max(0, Number(input.fixedFee) || 0);
+        const returnRate = Math.max(0, Math.min(100, Number(input.returnRate) || 0));
+        const returnLossPerReturn = Math.max(0, Number(input.returnLossPerReturn) || 0);
+        const adSpendPerOrder = Math.max(0, Number(input.adSpendPerOrder) || 0);
+        const taxMode = input.taxMode === 'vat_included' ? 'vat_included' : 'none';
+        const vatRate = Math.max(0, Number(input.vatRate) || 0);
+        const incomeTaxRate = Math.max(0, Number(input.incomeTaxRate) || 0);
+
+        const grossRevenue = sellPrice + buyerShippingFee;
+        const platformFee = grossRevenue * (channelFeeRate / 100) + fixedFee;
+        const expectedReturnLoss = (returnRate / 100) * returnLossPerReturn;
+
+        const computeVat = (adVal) => {
+          if (taxMode !== 'vat_included' || vatRate <= 0) return 0;
+          const d = vatRate / 100;
+          const f = d / (1 + d);
+          const outVat = grossRevenue * f;
+          const inVat = (unitCost + actualShippingCost + packagingCost + platformFee + adVal) * f;
+          return Math.max(0, outVat - inVat);
+        };
+
+        const vatPayable = computeVat(adSpendPerOrder);
+        const preTaxProfit = grossRevenue - (unitCost + actualShippingCost + packagingCost + platformFee + expectedReturnLoss + adSpendPerOrder) - vatPayable;
+        const incomeTaxReserve = preTaxProfit > 0 ? preTaxProfit * (incomeTaxRate / 100) : 0;
+        const netProfit = preTaxProfit - incomeTaxReserve;
+        const netMarginPct = grossRevenue > 0 ? (netProfit / grossRevenue) * 100 : 0;
+
+        const cmBeforeAd = grossRevenue - (unitCost + actualShippingCost + packagingCost + platformFee + expectedReturnLoss) - computeVat(0);
+        const effectiveAdCostFactor = taxMode === 'vat_included' && vatRate > 0 ? 1 / (1 + vatRate / 100) : 1;
+        const maxBreakEvenAdSpend = cmBeforeAd / effectiveAdCostFactor;
+        const bepROAS = maxBreakEvenAdSpend > 0 ? (sellPrice / maxBreakEvenAdSpend) * 100 : Infinity;
+
+        return {
+          grossRevenue, platformFee, expectedReturnLoss, vatPayable,
+          preTaxProfit, incomeTaxReserve, netProfit, netMarginPct,
+          cmBeforeAd, maxBreakEvenAdSpend, bepROAS,
+          isNegativeMarginBeforeAd: maxBreakEvenAdSpend <= 0
+        };
+      }
+
+      function fmtMoney(v) {
+        if (!Number.isFinite(v)) return '$0.00';
+        return (v < 0 ? '-' : '') + '$' + Math.abs(v).toFixed(2);
+      }
+
+      function readInput() {
+        const sellPrice = Math.max(0, Number($('in-sell-price').value) || 0);
+        let adSpendPerOrder = Math.max(0, Number($('in-ad-spend').value) || 0);
+        if (adInputMode === 'roas') {
+          const roas = Math.max(0, Number($('in-target-roas').value) || 0);
+          adSpendPerOrder = roas > 0 ? sellPrice / (roas / 100) : 0;
+        }
+        return {
+          sellPrice,
+          buyerShippingFee: Math.max(0, Number($('in-buyer-shipping').value) || 0),
+          unitCost: Math.max(0, Number($('in-unit-cost').value) || 0),
+          actualShippingCost: Math.max(0, Number($('in-actual-shipping').value) || 0),
+          packagingCost: Math.max(0, Number($('in-packaging').value) || 0),
+          channelFeeRate: Math.max(0, Number($('in-fee-rate').value) || 0),
+          fixedFee: Math.max(0, Number($('in-fixed-fee').value) || 0),
+          returnRate: Math.max(0, Number($('in-return-rate').value) || 0),
+          returnLossPerReturn: Math.max(0, Number($('in-return-loss').value) || 0),
+          adSpendPerOrder,
+          taxMode: $('in-tax-mode').value,
+          vatRate: Math.max(0, Number($('in-vat-rate').value) || 0),
+          incomeTaxRate: Math.max(0, Number($('in-income-tax').value) || 0)
+        };
+      }
+
+      function selectChannel(id) {
+        const ch = CHANNEL_PRESETS.find((c) => c.id === id) || CHANNEL_PRESETS[0];
+        activeChannelId = ch.id;
+        $('in-channel').value = ch.id;
+        $('in-fee-rate').value = ch.feeRate.toFixed(1);
+        $('in-fixed-fee').value = ch.fixedFee.toFixed(2);
+        $('active-channel-badge').textContent = ch.name;
+        render();
+      }
+
+      function render() {
+        const input = readInput();
+        if (adInputMode === 'cpa') {
+          const roas = input.adSpendPerOrder > 0 ? Math.round((input.sellPrice / input.adSpendPerOrder) * 100) : 0;
+          $('hint-implied-roas').textContent = input.adSpendPerOrder > 0 ? `Implied ROAS: ${roas}%` : 'Implied ROAS: No ad spend';
+        } else {
+          $('hint-implied-cpa').textContent = `Implied Ad Spend: ${fmtMoney(input.adSpendPerOrder)}`;
+        }
+
+        const res = calculateMargin(input);
+        const pEl = $('kpi-net-profit');
+        pEl.textContent = fmtMoney(res.netProfit);
+        pEl.className = 'kpi-value num ' + (res.netProfit > 0 ? 'text-success' : (res.netProfit < 0 ? 'text-danger' : ''));
+        $('kpi-pretax-meta').textContent = `Pre-tax: ${fmtMoney(res.preTaxProfit)} | Tax: ${fmtMoney(res.incomeTaxReserve)}`;
+
+        const mEl = $('kpi-net-margin');
+        mEl.textContent = res.netMarginPct.toFixed(1) + '%';
+        mEl.className = 'kpi-value num ' + (res.netMarginPct >= 15 ? 'text-success' : (res.netMarginPct < 0 ? 'text-danger' : 'text-warning'));
+        $('kpi-margin-badge').innerHTML = res.netMarginPct >= 20
+          ? '<span class="pill pill-success">Strong Margin</span>'
+          : res.netMarginPct >= 8
+            ? '<span class="pill pill-neutral">Healthy Margin</span>'
+            : res.netMarginPct >= 0
+              ? '<span class="pill pill-warning">Thin Buffer</span>'
+              : '<span class="pill pill-danger">Unprofitable</span>';
+
+        const bepEl = $('kpi-bep-roas');
+        const cpaEl = $('kpi-max-cpa');
+        if (res.isNegativeMarginBeforeAd) {
+          bepEl.textContent = '∞';
+          bepEl.className = 'kpi-value num text-danger';
+          $('kpi-bep-meta').innerHTML = '<span class="pill pill-danger">Negative Margin (Ads Unprofitable)</span>';
+          cpaEl.textContent = '$0.00';
+          cpaEl.className = 'kpi-value num text-danger';
+          $('kpi-cpa-meta').textContent = `Pre-ad loss: ${fmtMoney(res.cmBeforeAd)}`;
+        } else {
+          bepEl.textContent = `${Math.round(res.bepROAS)}%`;
+          bepEl.className = 'kpi-value num';
+          $('kpi-bep-meta').textContent = `CM before ads: ${fmtMoney(res.cmBeforeAd)}`;
+          cpaEl.textContent = fmtMoney(res.maxBreakEvenAdSpend);
+          cpaEl.className = 'kpi-value num text-success';
+          $('kpi-cpa-meta').textContent = `Ad headroom: ${fmtMoney(res.maxBreakEvenAdSpend - input.adSpendPerOrder)}`;
+        }
+
+        // Breakdown bar
+        $('breakdown-subtitle').textContent = `Gross Revenue: ${fmtMoney(res.grossRevenue)} per order`;
+        const segs = [
+          { label: 'COGS', value: input.unitCost, color: '#3b82f6' },
+          { label: 'Ship & Pkg', value: input.actualShippingCost + input.packagingCost, color: '#6366f1' },
+          { label: 'Platform Fee', value: res.platformFee, color: '#8b5cf6' },
+          { label: 'Return Loss', value: res.expectedReturnLoss, color: '#f59e0b' },
+          { label: 'Ad Spend', value: input.adSpendPerOrder, color: '#ec4899' },
+          { label: 'VAT & Tax', value: res.vatPayable + res.incomeTaxReserve, color: '#64748b' },
+          { label: 'Net Profit', value: Math.max(0, res.netProfit), color: '#10b981' }
+        ];
+        const total = segs.reduce((a, s) => a + s.value, 0);
+        let x = 0;
+        const rects = total > 0 ? segs.map((s) => {
+          const w = (s.value / total) * 700;
+          if (w <= 0.4) return '';
+          const r = `<rect x="${x.toFixed(2)}" y="0" width="${w.toFixed(2)}" height="24" fill="${s.color}"></rect>`;
+          x += w;
+          return r;
+        }).join('') : '<rect x="0" y="0" width="700" height="24" fill="#cbd5e1"></rect>';
+
+        $('breakdown-svg-wrap').innerHTML = `<svg viewBox="0 0 700 24" width="100%" height="24" style="border-radius:7px;overflow:hidden;display:block;">${rects}</svg>`;
+        $('breakdown-legend').innerHTML = segs.map((s) => `
+          <div class="legend-item">
+            <span class="legend-left"><span class="swatch" style="background:${s.color};"></span>${s.label}</span>
+            <span class="num"><strong>${fmtMoney(s.value)}</strong></span>
+          </div>
+        `).join('');
+
+        // 6-Channel Comparison
+        $('comparison-tbody').innerHTML = CHANNEL_PRESETS.map((ch) => {
+          const r = calculateMargin({ ...input, channelFeeRate: ch.feeRate, fixedFee: ch.fixedFee });
+          const active = ch.id === activeChannelId;
+          const cls = r.netProfit > 0 ? 'text-success' : (r.netProfit < 0 ? 'text-danger' : '');
+          const bep = r.isNegativeMarginBeforeAd
+            ? '<span class="pill pill-danger">Negative Margin (Ads Unprofitable)</span>'
+            : `${Math.round(r.bepROAS)}%`;
+          return `
+            <tr class="clickable ${active ? 'row-active' : ''}" data-ch="${ch.id}">
+              <td><strong>${ch.name}</strong></td>
+              <td class="right num">${ch.feeRate.toFixed(1)}% + ${fmtMoney(ch.fixedFee)}</td>
+              <td class="right num">${fmtMoney(r.platformFee)}</td>
+              <td class="right num ${cls}"><strong>${fmtMoney(r.netProfit)}</strong></td>
+              <td class="right num ${cls}">${r.netMarginPct.toFixed(1)}%</td>
+              <td class="right num">${bep}</td>
+              <td class="right num">${r.maxBreakEvenAdSpend > 0 ? fmtMoney(r.maxBreakEvenAdSpend) : '$0.00'}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const sel = $('in-channel');
+        CHANNEL_PRESETS.forEach((ch) => {
+          const o = document.createElement('option');
+          o.value = ch.id;
+          o.textContent = ch.name;
+          sel.appendChild(o);
+        });
+        sel.value = activeChannelId;
+        sel.addEventListener('change', (e) => selectChannel(e.target.value));
+
+        $('in-fee-rate').addEventListener('input', () => {
+          const ch = CHANNEL_PRESETS.find((c) => c.id === activeChannelId);
+          if (ch) ch.feeRate = Math.max(0, Number($('in-fee-rate').value) || 0);
+        });
+        $('in-fixed-fee').addEventListener('input', () => {
+          const ch = CHANNEL_PRESETS.find((c) => c.id === activeChannelId);
+          if (ch) ch.fixedFee = Math.max(0, Number($('in-fixed-fee').value) || 0);
+        });
+
+        $('btn-mode-cpa').addEventListener('click', () => {
+          if (adInputMode === 'cpa') return;
+          const cur = readInput();
+          adInputMode = 'cpa';
+          $('in-ad-spend').value = cur.adSpendPerOrder.toFixed(2);
+          $('btn-mode-cpa').classList.add('active');
+          $('btn-mode-roas').classList.remove('active');
+          $('wrap-ad-spend').style.display = 'flex';
+          $('wrap-target-roas').style.display = 'none';
+          render();
+        });
+
+        $('btn-mode-roas').addEventListener('click', () => {
+          if (adInputMode === 'roas') return;
+          const cur = readInput();
+          adInputMode = 'roas';
+          $('in-target-roas').value = cur.adSpendPerOrder > 0 ? Math.round((cur.sellPrice / cur.adSpendPerOrder) * 100) : 300;
+          $('btn-mode-roas').classList.add('active');
+          $('btn-mode-cpa').classList.remove('active');
+          $('wrap-ad-spend').style.display = 'none';
+          $('wrap-target-roas').style.display = 'flex';
+          render();
+        });
+
+        $('in-tax-mode').addEventListener('change', () => {
+          $('wrap-vat-rate').style.display = $('in-tax-mode').value === 'vat_included' ? 'flex' : 'none';
+          render();
+        });
+
+        [
+          'in-sell-price', 'in-buyer-shipping', 'in-unit-cost', 'in-actual-shipping',
+          'in-packaging', 'in-fee-rate', 'in-fixed-fee', 'in-return-rate',
+          'in-return-loss', 'in-ad-spend', 'in-target-roas', 'in-income-tax', 'in-vat-rate'
+        ].forEach((id) => $(id).addEventListener('input', render));
+
+        $('comparison-tbody').addEventListener('click', (e) => {
+          const r = e.target.closest('tr[data-ch]');
+          if (r) selectChannel(r.dataset.ch);
+        });
+
+        $('btn-theme').addEventListener('click', () => {
+          const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          $('btn-theme').textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+        });
+
+        $('btn-print').addEventListener('click', () => window.print());
+
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>
